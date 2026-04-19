@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #04070f;
+  --surface: #080d1a;
+  --border: rgba(255,255,255,0.07);
+  --text: #e8eaf0;
+  --muted: #5a6070;
+  --accent: #00c8ff;
+  --accent2: #7b61ff;
+  --accent3: #00ffaa;
+  --card-bg: rgba(255,255,255,0.03);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;overflow-x:hidden;cursor:none;}
+::selection{background:var(--accent);color:#000;}
+#cursor{width:10px;height:10px;border-radius:50%;background:var(--accent);position:fixed;top:0;left:0;z-index:9999;pointer-events:none;transition:transform 0.1s ease;mix-blend-mode:difference;}
+#cursor-ring{width:36px;height:36px;border-radius:50%;border:1px solid rgba(0,200,255,0.4);position:fixed;top:0;left:0;z-index:9998;pointer-events:none;transition:transform 0.18s ease,width 0.2s,height 0.2s,border-color 0.2s;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");opacity:0.35;pointer-events:none;z-index:1;}
+.orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;}
+.orb-1{width:600px;height:600px;background:rgba(0,200,255,0.06);top:-200px;right:-100px;}
+.orb-2{width:500px;height:500px;background:rgba(123,97,255,0.05);bottom:-100px;left:-150px;}
+.orb-3{width:300px;height:300px;background:rgba(0,255,170,0.04);top:50%;left:40%;}
+.container{max-width:1000px;margin:0 auto;padding:0 32px;position:relative;z-index:2;}
+nav{padding:28px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;background:rgba(4,7,15,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);}
+.nav-inner{max-width:1000px;margin:0 auto;padding:0 32px;width:100%;display:flex;justify-content:space-between;align-items:center;}
+.logo{font-family:'Instrument Serif',serif;font-size:22px;letter-spacing:0.01em;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.nav-links{display:flex;gap:32px;}
+.nav-links a{font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;letter-spacing:0.08em;text-transform:uppercase;transition:color 0.2s;}
+.nav-links a:hover{color:var(--text);}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:var(--accent3);display:inline-block;margin-right:8px;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(0.8);}}
+.hero{padding:120px 0 100px;}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;font-family:'DM Mono',monospace;font-size:12px;color:var(--accent);letter-spacing:0.1em;border:1px solid rgba(0,200,255,0.2);padding:6px 14px;border-radius:100px;margin-bottom:32px;background:rgba(0,200,255,0.05);animation:fadeUp 0.6s ease both;}
+.hero h1{font-family:'Instrument Serif',serif;font-size:clamp(52px,8vw,88px);line-height:1.05;letter-spacing:-0.02em;font-weight:400;animation:fadeUp 0.7s 0.1s ease both;}
+.hero h1 em{font-style:italic;background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--accent3) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{margin-top:28px;max-width:520px;font-size:17px;line-height:1.75;color:var(--muted);font-weight:400;animation:fadeUp 0.7s 0.2s ease both;}
+.hero-sub strong{color:var(--text);font-weight:500;}
+.hero-cta{margin-top:44px;display:flex;gap:14px;flex-wrap:wrap;animation:fadeUp 0.7s 0.3s ease both;}
+.btn-primary{padding:14px 28px;background:var(--accent);color:#000;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;letter-spacing:0.04em;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 0 30px rgba(0,200,255,0.3);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(0,200,255,0.5);}
+.btn-ghost{padding:14px 28px;border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:14px;font-weight:500;text-decoration:none;letter-spacing:0.04em;transition:border-color 0.2s,color 0.2s,background 0.2s;}
+.btn-ghost:hover{border-color:rgba(255,255,255,0.2);color:var(--text);background:var(--card-bg);}
+.stats{margin-top:80px;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;animation:fadeUp 0.7s 0.4s ease both;}
+.stat-item{background:var(--surface);padding:28px 24px;text-align:center;}
+.stat-num{font-family:'Instrument Serif',serif;font-size:40px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;}
+.stat-label{font-size:12px;color:var(--muted);margin-top:6px;letter-spacing:0.06em;font-family:'DM Mono',monospace;}
+.section{padding:80px 0;border-top:1px solid var(--border);}
+.section-header{display:flex;align-items:center;gap:16px;margin-bottom:48px;}
+.section-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:0.1em;border:1px solid rgba(0,200,255,0.2);padding:4px 10px;border-radius:4px;}
+.section-title{font-family:'Instrument Serif',serif;font-size:clamp(26px,4vw,38px);font-weight:400;letter-spacing:-0.01em;}
+.exp-card{position:relative;border:1px solid var(--border);border-radius:12px;padding:28px 32px;margin-bottom:12px;background:var(--card-bg);transition:border-color 0.3s,background 0.3s,transform 0.3s;overflow:hidden;}
+.exp-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,200,255,0.04) 0%,transparent 60%);opacity:0;transition:opacity 0.3s;}
+.exp-card:hover{border-color:rgba(0,200,255,0.25);background:rgba(0,200,255,0.03);transform:translateY(-3px);}
+.exp-card:hover::before{opacity:1;}
+.exp-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px;}
+.exp-company{font-size:18px;font-weight:600;letter-spacing:-0.01em;}
+.exp-role{font-family:'DM Mono',monospace;font-size:12px;color:var(--accent);margin-top:4px;letter-spacing:0.05em;}
+.exp-period{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);border:1px solid var(--border);padding:4px 10px;border-radius:100px;white-space:nowrap;height:fit-content;}
+.exp-list{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.exp-list li{font-size:14px;color:var(--muted);line-height:1.6;padding-left:16px;position:relative;}
+.exp-list li::before{content:'';position:absolute;left:0;top:10px;width:5px;height:1px;background:var(--accent);}
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;}
+.proj-card{border:1px solid var(--border);border-radius:12px;padding:28px;background:var(--card-bg);transition:border-color 0.3s,transform 0.3s,background 0.3s;position:relative;overflow:hidden;}
+.proj-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));transform:scaleX(0);transform-origin:left;transition:transform 0.4s ease;}
+.proj-card:hover{border-color:rgba(255,255,255,0.12);transform:translateY(-4px);background:rgba(255,255,255,0.04);}
+.proj-card:hover::after{transform:scaleX(1);}
+.proj-title{font-size:17px;font-weight:600;margin-bottom:12px;letter-spacing:-0.01em;}
+.proj-desc{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:16px;}
+.tech-stack{display:flex;flex-wrap:wrap;gap:6px;}
+.tech-tag{font-family:'DM Mono',monospace;font-size:11px;padding:3px 10px;border-radius:4px;border:1px solid var(--border);color:var(--muted);transition:border-color 0.2s,color 0.2s;}
+.proj-card:hover .tech-tag{border-color:rgba(0,200,255,0.2);color:var(--accent);}
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;}
+.skill-group{border:1px solid var(--border);border-radius:10px;padding:20px;background:var(--card-bg);}
+.skill-group-title{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:0.1em;margin-bottom:14px;}
+.skill-pills{display:flex;flex-wrap:wrap;gap:8px;}
+.skill-pill{font-size:13px;font-weight:500;padding:6px 14px;border-radius:6px;border:1px solid var(--border);color:var(--text);background:rgba(255,255,255,0.03);transition:all 0.2s;cursor:default;}
+.skill-pill:hover{border-color:var(--accent3);color:var(--accent3);background:rgba(0,255,170,0.05);}
+.edu-card{border:1px solid var(--border);border-radius:12px;padding:32px;background:var(--card-bg);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;transition:border-color 0.3s,transform 0.3s;}
+.edu-card:hover{border-color:rgba(255,255,255,0.12);transform:translateY(-2px);}
+.edu-inst{font-size:18px;font-weight:600;letter-spacing:-0.01em;margin-bottom:6px;}
+.edu-degree{font-size:14px;color:var(--muted);margin-bottom:4px;}
+.edu-year{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);}
+.edu-cgpa{font-family:'Instrument Serif',serif;font-size:44px;font-weight:400;background:linear-gradient(135deg,var(--accent3),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;}
+.edu-cgpa-label{font-size:11px;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace;text-align:right;}
+.contact-section{padding:80px 0 60px;text-align:center;border-top:1px solid var(--border);}
+.contact-eyebrow{font-family:'DM Mono',monospace;font-size:12px;color:var(--accent);letter-spacing:0.12em;margin-bottom:20px;display:block;}
+.contact-title{font-family:'Instrument Serif',serif;font-size:clamp(36px,6vw,60px);font-weight:400;letter-spacing:-0.02em;margin-bottom:16px;line-height:1.1;}
+.contact-title em{font-style:italic;color:var(--accent);}
+.contact-sub{font-size:16px;color:var(--muted);max-width:400px;margin:0 auto 44px;line-height:1.6;}
+.contact-links{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;}
+footer{text-align:center;padding:32px;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);border-top:1px solid var(--border);letter-spacing:0.06em;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 0.7s ease,transform 0.7s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.reveal-delay-1{transition-delay:0.1s;}
+.reveal-delay-2{transition-delay:0.2s;}
+.reveal-delay-3{transition-delay:0.3s;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:rgba(0,200,255,0.3);}
+</style>
+</head>
+<body>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<nav>
+  <div class="nav-inner">
+    <div class="logo">Neha B.</div>
+    <div class="nav-links">
+      <a href="#experience">Work</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+<div class="container">
+  <section class="hero">
+    <div class="hero-tag"><span class="nav-dot"></span>Available for backend engineering roles</div>
+    <h1>Backend<br>engineer<br><em>&amp; builder</em></h1>
+    <p class="hero-sub"><strong>1.8+ years</strong> building scalable distributed systems.<br>Go · AWS · OpenSearch · Distributed Architecture.</p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn-primary">View Work</a>
+      <a href="mailto:nehabhootesh26@gmail.com" class="btn-ghost">Get in touch</a>
+    </div>
+    <div class="stats">
+      <div class="stat-item"><div class="stat-num">1.8+</div><div class="stat-label">years exp</div></div>
+      <div class="stat-item"><div class="stat-num">9.73</div><div class="stat-label">cgpa</div></div>
+      <div class="stat-item"><div class="stat-num">3+</div><div class="stat-label">projects shipped</div></div>
+    </div>
+  </section>
+  <section class="section reveal" id="experience">
+    <div class="section-header"><span class="section-num">01</span><h2 class="section-title">Experience</h2></div>
+    <div class="exp-card reveal reveal-delay-1">
+      <div class="exp-header"><div><div class="exp-company">N-Able India</div><div class="exp-role">Associate Software Engineer</div></div><span class="exp-period">Aug 2025 – Present</span></div>
+      <ul class="exp-list">
+        <li>Built high-throughput search API using Go &amp; OpenSearch serving production traffic</li>
+        <li>Migrated Lambda → ECS, improving latency and horizontal scalability</li>
+        <li>Optimized performance using connection pooling and request batching</li>
+        <li>Implemented API Gateway validation layer to reduce invalid traffic</li>
+        <li>Designed structured logging and error classification for observability</li>
+      </ul>
+    </div>
+    <div class="exp-card reveal reveal-delay-2">
+      <div class="exp-header"><div><div class="exp-company">Dish Network Technologies</div><div class="exp-role">Engineer</div></div><span class="exp-period">Jun 2024 – Aug 2025</span></div>
+      <ul class="exp-list">
+        <li>Automated 5G ORAN operations reducing manual operational effort</li>
+        <li>Built Python tooling for real-time troubleshooting and system monitoring</li>
+        <li>Developed KPI dashboards surfacing system performance metrics</li>
+      </ul>
+    </div>
+    <div class="exp-card reveal reveal-delay-3">
+      <div class="exp-header"><div><div class="exp-company">Dish Network Technologies</div><div class="exp-role">Intern</div></div><span class="exp-period">Feb 2024 – May 2024</span></div>
+      <ul class="exp-list">
+        <li>Worked on 5G ORAN troubleshooting and system diagnostics</li>
+        <li>Gained hands-on exposure to AWS infrastructure and Kubernetes orchestration</li>
+      </ul>
+    </div>
+  </section>
+  <section class="section reveal" id="projects">
+    <div class="section-header"><span class="section-num">02</span><h2 class="section-title">Projects</h2></div>
+    <div class="projects-grid">
+      <div class="proj-card reveal reveal-delay-1">
+        <div class="proj-title">Search API Platform</div>
+        <div class="proj-desc">Scalable backend system handling high request volume with optimized latency, gateway-layer validation, and fault-tolerant error handling.</div>
+        <div class="tech-stack"><span class="tech-tag">Go</span><span class="tech-tag">OpenSearch</span><span class="tech-tag">AWS ECS</span><span class="tech-tag">API Gateway</span><span class="tech-tag">NLB</span></div>
+      </div>
+      <div class="proj-card reveal reveal-delay-2">
+        <div class="proj-title">BlockSafe Infotainment</div>
+        <div class="proj-desc">Blockchain-based ride-sharing platform ensuring secure, transparent, and tamper-proof transaction records between parties.</div>
+        <div class="tech-stack"><span class="tech-tag">React</span><span class="tech-tag">Solidity</span><span class="tech-tag">MongoDB</span></div>
+      </div>
+      <div class="proj-card reveal reveal-delay-3">
+        <div class="proj-title">IoT Asthma Detection</div>
+        <div class="proj-desc">Real-time respiratory monitoring system with classification algorithms for asthma severity detection and Firebase alerting.</div>
+        <div class="tech-stack"><span class="tech-tag">Python</span><span class="tech-tag">IoT</span><span class="tech-tag">Firebase</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="section reveal" id="skills">
+    <div class="section-header"><span class="section-num">03</span><h2 class="section-title">Skills</h2></div>
+    <div class="skills-grid">
+      <div class="skill-group reveal reveal-delay-1"><div class="skill-group-title">Languages</div><div class="skill-pills"><span class="skill-pill">Go</span><span class="skill-pill">C++</span><span class="skill-pill">Python</span></div></div>
+      <div class="skill-group reveal reveal-delay-2"><div class="skill-group-title">Backend</div><div class="skill-pills"><span class="skill-pill">REST APIs</span><span class="skill-pill">Echo</span><span class="skill-pill">OpenSearch</span></div></div>
+      <div class="skill-group reveal reveal-delay-1"><div class="skill-group-title">Cloud &amp; Infra</div><div class="skill-pills"><span class="skill-pill">AWS ECS</span><span class="skill-pill">API Gateway</span><span class="skill-pill">EC2</span><span class="skill-pill">S3</span><span class="skill-pill">NLB</span></div></div>
+      <div class="skill-group reveal reveal-delay-2"><div class="skill-group-title">Core</div><div class="skill-pills"><span class="skill-pill">DSA</span><span class="skill-pill">System Design</span><span class="skill-pill">Networking</span></div></div>
+    </div>
+  </section>
+  <section class="section reveal" id="education">
+    <div class="section-header"><span class="section-num">04</span><h2 class="section-title">Education</h2></div>
+    <div class="edu-card reveal">
+      <div><div class="edu-inst">Siddaganga Institute of Technology</div><div class="edu-degree">B.E. Electronics &amp; Communication Engineering</div><div class="edu-year">2020 – 2024</div></div>
+      <div><div class="edu-cgpa">9.73</div><div class="edu-cgpa-label">CGPA</div></div>
+    </div>
+  </section>
+</div>
+<section class="contact-section" id="contact">
+  <div class="container">
+    <span class="contact-eyebrow">Let's connect</span>
+    <h2 class="contact-title">Let's build something<br><em>impactful</em></h2>
+    <p class="contact-sub">Open to backend engineering roles and challenging distributed systems problems.</p>
+    <div class="contact-links">
+      <a href="mailto:nehabhootesh26@gmail.com" class="btn-primary">Email Me</a>
+      <a href="https://github.com/nehabhootesh" target="_blank" rel="noreferrer" class="btn-ghost">GitHub</a>
+    </div>
+  </div>
+</section>
+<footer>© 2026 Neha B. — Built with intention.</footer>
+<script>
+const cursor=document.getElementById('cursor');
+const ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.transform=`translate(${mx-5}px,${my-5}px)`;});
+function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.transform=`translate(${rx-18}px,${ry-18}px)`;requestAnimationFrame(animRing);}
+animRing();
+document.querySelectorAll('a,button,.proj-card,.exp-card,.skill-pill').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.width='56px';ring.style.height='56px';ring.style.borderColor='rgba(0,200,255,0.7)';});
+  el.addEventListener('mouseleave',()=>{ring.style.width='36px';ring.style.height='36px';ring.style.borderColor='rgba(0,200,255,0.4)';});
+});
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+function animCount(el,target,decimals=0,suffix=''){let start=0;const dur=1800;const step=ts=>{if(!start)start=ts;const prog=Math.min((ts-start)/dur,1);const ease=1-Math.pow(1-prog,3);el.textContent=(target*ease).toFixed(decimals)+suffix;if(prog<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+const statsObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){const nums=e.target.querySelectorAll('.stat-num');animCount(nums[0],1.8,1,'+');animCount(nums[1],9.73,2,'');animCount(nums[2],3,0,'+');statsObs.disconnect();}});},{threshold:0.5});
+const statsEl=document.querySelector('.stats');
+if(statsEl)statsObs.observe(statsEl);
+</script>
+</body>
+</html>
